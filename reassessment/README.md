@@ -1,8 +1,10 @@
 # Fluid balance after circulatory stabilisation
 
-**[Explore the six synthetic cases](https://ccmzhangrui.github.io/ahrf-fluid-management-demo/reassessment/)** · **[中文演示](https://ccmzhangrui.github.io/ahrf-fluid-management-demo/reassessment/?lang=zh)**
+**[Explore the six synthetic cases](https://ccmzhangrui.github.io/ahrf-fluid-management-demo/reassessment/)**
 
 AHRF Fluid Balance Study Group
+
+Dynamic prediction of negative fluid balance without adverse events in acute hypoxaemic respiratory failure: the effects of reassessment and outcome ascertainment
 
 This directory accompanies the analysis of repeated 24-hour forecasts in acute hypoxaemic respiratory failure. It is separate from the earlier demonstration at the repository root. The six cases were constructed for teaching. They contain no patient records. The page displays precomputed probabilities from the original full development fits, accepts no patient input and makes no treatment recommendation.
 
