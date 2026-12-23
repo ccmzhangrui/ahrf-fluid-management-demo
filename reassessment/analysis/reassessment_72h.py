@@ -1,4 +1,4 @@
-"""Reproduce Table S18 and the schedule ROC curves from prepared predictions.
+"""Reproduce Table S15 and the schedule ROC curves from prepared predictions.
 
 Usage: python reassessment_72h.py INPUT_DIRECTORY OUTPUT_DIRECTORY
 The two files mimic-iv.csv and amsterdam.csv each contain all consecutive
@@ -9,7 +9,7 @@ outcome flag (0/1), orig_y the success indicator (1 for a confirmed success
 and 0 otherwise). Only complete outcomes enter performance calculations.
 archive is the probability from the locked 12-predictor model. old12 is its
 time-screened probability and regold12 (AmsterdamUMCdb only) the alternative
-under registration. See Tables S3 and S9. Use patient-held-out scores for
+under registration. See Tables S2 and S18. Use patient-held-out scores for
 MIMIC-IV and frozen scores for AmsterdamUMCdb. Do not reset at midnight.
 No patient-level data are included. Requires numpy, pandas and scikit-learn.
 """

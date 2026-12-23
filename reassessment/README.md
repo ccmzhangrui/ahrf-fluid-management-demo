@@ -70,7 +70,7 @@ python analysis/phenotypes.py /secure/prepared /secure/results/private_scores /s
 
 ### Earlier predictor selection
 
-Run this step only to audit the earlier selection cohort (Tables S22 and S23). In a **separate environment**, install the versions in analysis/requirements.txt with xgboost **3.4.1** in place of 3.0.5. Run the command below.
+Run this step only to audit the earlier selection cohort (Tables S3 and S6). In a **separate environment**, install the versions in analysis/requirements.txt with xgboost **3.4.1** in place of 3.0.5. Run the command below.
 
 ~~~sh
 python analysis/historical_selection.py /secure/historical.csv /secure/earlier_selection.csv
@@ -80,7 +80,7 @@ The input is the earlier MIMIC-IV training sample of 147,701 classifiable rows, 
 
 ### Patient overlap between historical selection and current validation
 
-This post hoc audit needs authorised, linked assessment tables. Keep all inputs and patient-level output private. The historical file above must additionally contain stay_id and t. Use the same patient and stay keys in the two MIMIC-IV tables. In both tables t is the exact assessment time in hours from the same ICU admission, before rounding. Preserve original row order and precision. Identifiers are strings. The development and external files require patient_id, stay_id, t, elapsed, orig_label, orig_known, orig_c and the 104 archived candidate columns (including elapsed, once). Use the original four classes from fit.py. orig_known and orig_c are binary indicators for classifiable and complete outcomes. Include time zero and all later scores, including rows with unknown outcomes. Do not substitute screened measurements. The analysis starts from prepared tables and cannot validate source clocks.
+This post hoc audit (Tables S7 and S9) needs authorised, linked assessment tables. Keep all inputs and patient-level output private. The historical file above must additionally contain stay_id and t. Use the same patient and stay keys in the two MIMIC-IV tables. In both tables t is the exact assessment time in hours from the same ICU admission, before rounding. Preserve original row order and precision. Identifiers are strings. The development and external files require patient_id, stay_id, t, elapsed, orig_label, orig_known, orig_c and the 104 archived candidate columns (including elapsed, once). Use the four classes in Table S5, with A, B, C and D encoded as 0, 1, 2 and 3. orig_known and orig_c are binary indicators for classifiable and complete outcomes. Include time zero and all later scores, including rows with unknown outcomes. Do not substitute screened measurements. The analysis starts from prepared tables and cannot validate source clocks.
 
 1. Run the historical selection environment (XGBoost 3.4.1).
 
