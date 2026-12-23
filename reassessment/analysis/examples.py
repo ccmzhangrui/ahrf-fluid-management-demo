@@ -113,7 +113,7 @@ def example(i, models):
 if __name__ == "__main__":
     for variable, weights in [
         ("cases", ("archive", "six_archive")),
-        ("candidate", ("exactmask12", "exactmask6")),
+        ("backup", ("exactmask12", "exactmask6")),
     ]:
         models = []
         for name, cols in zip(weights, [F, SIX]):

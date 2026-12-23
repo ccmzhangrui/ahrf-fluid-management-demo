@@ -5,6 +5,7 @@ import argparse
 import numpy as np
 import pandas as pd
 import xgboost as xgb
+from fallback import apply_fallback
 from fit import F, SIX, CONFIG, SEED, S, score, train
 from cluster import auclist, ci, N
 from sklearn.model_selection import GroupKFold
@@ -77,7 +78,7 @@ def refit(m, a, folder=None):
                         if col in cols:
                             xx[col] = a["registered_" + col]
                     a["reg" + name] = score(model, xx.to_numpy(float))
-    return m, a
+    return apply_fallback(m, False), apply_fallback(a, True)
 
 
 def audit(d):
@@ -107,7 +108,15 @@ def audit(d):
             )
 
         previous = {}
-        for mode in ["old", "clock", "complete", "mask", "exact", "exactmask"]:
+        for mode in [
+            "old",
+            "clock",
+            "complete",
+            "mask",
+            "exact",
+            "exactmask",
+            "fallback",
+        ]:
             for size in ["12", "6"]:
                 k = mode + size
                 effects = []

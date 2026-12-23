@@ -23,8 +23,11 @@ function initialise(){
 }
 function selectHour(v){h.value=v;render()}
 function render(){
- const n=+h.value,rows=(el('alternative').checked?candidate:cases)[+obj.value],r=rows[n/2-1];
- el('modelNote').textContent=el('alternative').checked?'Refit on complete, retimed outcomes with paired lactate masking. No independent validation.':'Original models fitted to all classifiable outcomes.';
+ const n=+h.value;
+ const original=cases[+obj.value];
+ const rows=original.map((v,i)=>el('alternative').checked && v[9]===null ? backup[+obj.value][i] : v);
+ const r=rows[n/2-1];
+ el('modelNote').textContent=el('alternative').checked?(r[9]===null?'Fallback active. No lactate result in the last 12 h. Exploratory estimates only.':'Original estimates retained. The fallback only applies when lactate is unavailable. Try case 05 at hour 24.'):'Original models. For a gap in lactate monitoring, see case 05 at hour 24.';
  el('time').textContent='TP + '+n+' h';el('window').textContent='Net balance ≤ −1000 mL without adverse events'+' · TP + '+n+' h  →  TP + '+(n+24)+' h';
  el('minus').disabled=n===2;el('plus').disabled=n===72;
  document.querySelector('.jumps').replaceChildren(...[2,12,24,36,48,60,72].map(v=>{
