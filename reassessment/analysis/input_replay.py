@@ -43,6 +43,14 @@ def main():
         if j < 5:
             assert set(tr.patient_id).isdisjoint(ev.patient_id)
         model = train(tr[F].to_numpy(float), tr.orig_label.to_numpy(int))
+        if j == 5:
+            # The original release used the full fit for MIMIC-IV patients
+            # with no training labels. They never supply an evaluation endpoint.
+            unlabelled = ~md.patient_id.isin(tr.patient_id)
+            if unlabelled.any():
+                md.loc[unlabelled, "Archive"] = score(
+                    model, md.loc[unlabelled, F].to_numpy(float)
+                )
 
         def apply(name, cols, prefix="screen_", background=""):
             x = ev[[background + k for k in F]].set_axis(F, axis=1).copy()

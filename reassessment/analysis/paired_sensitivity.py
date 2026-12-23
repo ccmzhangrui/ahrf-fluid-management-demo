@@ -51,6 +51,14 @@ def main():
         if j < 5:
             assert not set(ev.patient_id) & set(tr.patient_id)
         model = train(tr[F].to_numpy(float), tr.orig_label.to_numpy(int))
+        if j == 5:
+            # The original release used the full fit for MIMIC-IV patients
+            # with no training labels. They never supply an evaluation endpoint.
+            unlabelled = ~md.patient_id.isin(tr.patient_id)
+            if unlabelled.any():
+                md.loc[unlabelled, "Archive"] = score(
+                    model, md.loc[unlabelled, F].to_numpy(float)
+                )
         b.loc[ev.index, "Archive"] = score(model, ev[F].to_numpy(float))
         m = ev[["screen_" + k for k in F]].copy()
         b.loc[ev.index, "Screen"] = score(model, m.to_numpy(float))
