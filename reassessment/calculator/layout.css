@@ -52,3 +52,5 @@ dialog{color:var(--ink);border:none;border-radius:14px;max-width:min(620px,94vw)
   .primary {width:100%}
   #mobileStatus:not([hidden]) {font-size:13px; padding:7px 9px}
 }
+
+.tools{border-top:1px solid var(--line);margin-top:30px;padding:22px 0 6px}.tools h2{font:normal 25px/1.2 Georgia,serif;color:var(--dark);margin-bottom:13px}.tools-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.tools-grid a,.tools-grid button{display:block;margin:0;text-align:left;background:#fff;border:1px solid var(--line);padding:16px;border-radius:10px;font-size:15px;color:var(--accent);font-weight:600;text-decoration:none}.tools-grid a:hover,.tools-grid button:hover{border-color:var(--accent)}.tools small{display:block;color:var(--muted);font-size:13px;font-weight:400;margin-top:5px}@media(max-width:730px){.tools-grid{grid-template-columns:1fr;gap:9px}.tools-grid a,.tools-grid button{padding:12px}}
