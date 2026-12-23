@@ -4,6 +4,8 @@
   const checksum = 'c99beb6bd1162f80dff44b24f79a1144409790e084a0a3ed713fb666a7c5950e';
   let model = globalThis.authorisedTrees || null;
   let factor = 1;
+  let preview = false;
+  let draft = [];
   const inputs = [];
   const original = new Map();
   const units = {};
@@ -33,6 +35,7 @@
       options.forEach((text, n) => option(input, text, n));
     } else {
       input.type = 'number';
+      if (index === 10) input.inputMode = 'numeric';
       input.step = index === 10 ? '1' : 'any';
       input.placeholder = '—';
       input.autocomplete = 'off';
@@ -64,7 +67,8 @@
   field(9,'pressure','Circulatory stability','Previous 6 h','',['No','Yes']);
   field(6,'lactate','Last lactate','Previous 12 h','mmol/L');
   field(7,'lactate','Lactate change','Paired values in 24 h','mmol/L');
-  field(0,'timing','ICU admission to T0*','Fixed for the stay','h');
+  field(0,'timing','ICU admission to T0*','Required · fixed for the stay','h');
+  inputs[0].required = true;
 
   function read(i) {
     if (inputs[i].value === '') return null;
@@ -83,6 +87,9 @@
   }
   function unitChange(next) {
     if (next === factor) return;
+    for (const i of [4,5]) {
+      if (inputs[i].validity.badInput) return reject(i,'Check the creatinine value before changing units.');
+    }
     const [a,b] = [read(4),read(5)];
     factor = next;
     el('mg').setAttribute('aria-pressed', String(factor === 1));
@@ -102,7 +109,7 @@
     el('error').hidden = true;
     el('risk').textContent = '—';
     el('ruler').hidden = true;
-    el('origin').textContent = model ? 'Select Calculate probability to update.' : 'Custom values require the authorised model file. Load it locally or restore an example.';
+    el('origin').textContent = model ? 'Enter values and select Calculate probability.' : 'You can check the fields now. To calculate a probability, load the authorised AHRF_local.json file on this device.';
   }
   function reject(i, text) {
     el('error').hidden = false;
@@ -113,11 +120,12 @@
   function calculate(scroll) {
     invalidate();
     const v = inputs.map((_, i) => read(i));
+    if (v[0] == null || v[0]<0) return reject(0,'Enter the hours from ICU admission to the qualifying respiratory assessment (T0*).');
     for (let i=0; i<12; i++) {
       if (!inputs[i].validity.valid || (v[i] !== null && !Number.isFinite(Math.fround(v[i])))) return reject(i,'Check the highlighted number.');
     }
-    if (v[0] == null || v[0]<0) return reject(0,'Enter the hours from ICU admission to the qualifying assessment.');
-    if (v.slice(1).every(x => x == null)) return reject(8,'Enter assessment values or restore a synthetic example.');
+
+    if (v.slice(1).every(x => x == null)) return reject(8,'Enter assessment values or open Example cases.');
     for (const i of [1,2,4,6]) {
       if (v[i] !== null && v[i] <= 0) return reject(i,'Use a positive measurement or leave the field blank.');
     }
@@ -128,31 +136,53 @@
     for (const i of [5,7]) {
       if (v[i] !== null && (v[i-1] === null || v[i] >= v[i-1])) return reject(i,'A change requires a last measurement and a positive earlier value. Check the sign and units.');
     }
-    const example = cases[+el('case').value][+el('hour').value];
-    const matches = v.every((x,i) => x === example[i+3]);
-    if (!model && !matches) {
-      notice('To calculate edited values, load the authorised model file on this device. Example mode only shows the 216 original case assessments.');
+    if (!model) {
+      el('origin').textContent = 'Input check passed. Load the authorised study model to calculate a new probability.';
       el('load').focus();
       return;
     }
-    const p = model ? jointForecast(model,v) : example[1];
-    const first = example[0];
-    const caption = (matches ? 'Case '+(+el('case').value+1) : 'Custom scenario')+' · Hours '+first+'–'+(first+24)+' after stabilisation';
-    el('origin').textContent = caption + (v[6] === null ? '. Without baseline lactate, the study cannot confirm success.' : '');
+    showResult(jointForecast(model, v), 'Manual entry · 12-predictor model', v[6]);
+    if (scroll && window.innerWidth <= 970) document.querySelector('aside').scrollIntoView({block:'start'});
+  }
+  function showResult(p, caption, lactate) {
+    el('origin').textContent = caption + (lactate === null ? '. Without baseline lactate, the study cannot confirm success.' : '');
     el('risk').textContent = (100*p).toFixed(1)+'%';
     el('ruler').hidden = false;
     el('ruler').querySelector('i').style.width = p*100+'%';
-    if (scroll && window.innerWidth<=970) document.querySelector('aside').scrollIntoView({block:'start'});
   }
-  function restore() {
-    const row = cases[+el('case').value][+el('hour').value];
-    row.slice(3).forEach((value,i) => setValue(i,value));
-    calculate(false);
+  function exampleRow() {
+    return cases[+el('case').value][+el('hour').value];
+  }
+  function displayCase() {
+    invalidate();
+    const row = exampleRow();
+    row.slice(3).forEach((v, i) => setValue(i, v));
+    showResult(row[1], 'Case '+(+el('case').value+1)+' · Hours '+row[0]+'–'+(row[0]+24)+' after stabilisation',row[9]);
+  }
+  function mode(example, copyValues = false) {
+    if (preview === example && !copyValues) return;
+    if (example) draft = inputs.map((_, i) => read(i));
+    preview = example;
+    el('manual').setAttribute('aria-pressed', String(!preview));
+    el('examples').setAttribute('aria-pressed', String(preview));
+    el('form').classList.toggle('preview', preview);
+    el('sheet').textContent = preview ? 'Synthetic assessment' : 'New assessment';
+    el('hint').textContent = preview
+      ? 'Precomputed example. Copy these values to replace the manual form and edit them.'
+      : 'Enter synthetic values only. Leave missing measurements blank.';
+    el('pickers').hidden = el('copy').hidden = !preview;
+    el('access').hidden = el('clear').hidden = el('calculate').hidden = preview;
+    inputs.forEach(input => { input.disabled = preview; });
+    if (preview) return displayCase();
+    invalidate();
+    (copyValues ? exampleRow().slice(3) : draft).forEach((v, i) => setValue(i, v));
+    if (copyValues) inputs[8].focus();
   }
   function ready() {
     el('ready').textContent = 'Local model ready';
-    el('introMode').hidden = true;
+    el('ready').classList.add('active');
     el('load').hidden = true;
+    el('calculate').textContent = 'Calculate probability';
   }
   el('load').onclick = () => el('file').click();
   el('file').onchange = async () => {
@@ -166,7 +196,10 @@
       if (hex !== checksum) throw new Error();
       model = JSON.parse(new TextDecoder().decode(bytes));
       ready();
-      calculate(false);
+      if (!preview) {
+        invalidate();
+        if (read(0) !== null && inputs.slice(1).some(i => i.value !== '')) calculate(false);
+      }
     } catch {
       notice('Model not loaded. Select the original study export in JSON format. No data were sent.');
     }
@@ -179,8 +212,11 @@
     invalidate();
     inputs[8].focus();
   };
-  el('restore').onclick = el('case').onchange = el('hour').onchange = restore;
-  el('form').onsubmit = e => {e.preventDefault();calculate(true);};
+  el('manual').onclick = () => mode(false);
+  el('examples').onclick = () => mode(true);
+  el('copy').onclick = () => mode(false, true);
+  el('case').onchange = el('hour').onchange = displayCase;
+  el('form').onsubmit = e => {e.preventDefault();if (!preview) calculate(true);};
   function explain(id) {
     el('description').replaceChildren(el(id).content.cloneNode(true));
     el('info').showModal();
@@ -190,5 +226,5 @@
   el('about').onclick = () => explain('limitations');
   el('close').onclick = () => el('info').close();
   if (model) ready();
-  restore();
+  invalidate();
 })();

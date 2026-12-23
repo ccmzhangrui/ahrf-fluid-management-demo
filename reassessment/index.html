@@ -3,9 +3,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AHRF | Fluid balance reassessment</title>
-<link rel="icon" href="data:,">
-<link rel="stylesheet" href="screen.css">
-<header><div class="frame"><div class="mark"><svg viewBox="0 0 42 32" width="39" aria-hidden="true"><path d="M2 19H11L16 5L22 27L27 13L31 19H40" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>AHRF <span id="by"></span></div><a class="nav" href="calculator/">12-input calculator →</a></div></header>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2048%2044%22%20width%3D%2240%22%20height%3D%2238%22%20aria-hidden%3D%22true%22%3E%0A%3Cpath%20fill%3D%22%23aa84ed%22%20d%3D%22M19%208C15%205%208%2016%205%2024%202%2032%201%2040%206%2041c3%201%2011-2%2014-4%202-2%201-8%201-13V13q0-4-2-5Zm10%200c4-3%2011%208%2014%2016%203%208%204%2016-1%2017-4%201-10-2-13-4-4-3%202-6-1-11-2-3-1-6-1-13q0-4%202-5Z%22/%3E%0A%3Cpath%20d%3D%22M24%203v13l-10%209m10-9%2010%209%22%20fill%3D%22none%22%20stroke%3D%22%236d41a2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%223.3%22/%3E%0A%3Cpath%20d%3D%22m20%2019-6%206-2%207m4-9-5-1m3%204%203%203m11-10%206%206%202%207m-4-9%205-1m-3%204-3%203%22%20fill%3D%22none%22%20stroke%3D%22%23482573%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%222%22/%3E%0A%3C/svg%3E">
+<link rel="stylesheet" href="screen.css?v=manual2">
+<header><div class="frame"><div class="mark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 44" width="40" height="38" aria-hidden="true">
+<path fill="#d8c3ff" d="M19 8C15 5 8 16 5 24 2 32 1 40 6 41c3 1 11-2 14-4 2-2 1-8 1-13V13q0-4-2-5Zm10 0c4-3 11 8 14 16 3 8 4 16-1 17-4 1-10-2-13-4-4-3 2-6-1-11-2-3-1-6-1-13q0-4 2-5Z"/>
+<path d="M24 3v13l-10 9m10-9 10 9" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.3"/>
+<path d="m20 19-6 6-2 7m4-9-5-1m3 4 3 3m11-10 6 6 2 7m-4-9 5-1m-3 4-3 3" fill="none" stroke="#482573" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>
+</svg>AHRF <span id="by"></span></div><a class="nav" href="calculator/">Manual calculator →</a></div></header>
 <main class="frame">
 <div class="top"><div><h1 id="title"></h1><p id="sub"></p></div><label><span id="which"></span><select id="sel"></select></label></div>
 <section class="time">
@@ -15,11 +19,14 @@
 <div class="pair">
 <div class="values"><h2 id="at"></h2><dl id="basics"></dl><details id="details"><summary id="more"></summary><dl id="other"></dl></details></div>
 <section class="chart"><h2 id="target"></h2><p id="window"></p>
-<div class="scores"><div><div class="legend" id="m12"></div><b id="p12"></b></div><div><div class="legend" id="m6"></div><b id="p6"></b></div></div>
+<div class="scores"><div><div class="legend" id="m12"></div><b id="p12"></b></div><div id="comparison" hidden><div class="legend" id="m6"></div><b id="p6"></b></div></div>
 <div id="graph"></div><div class="caption" id="axis"></div>
-<label class="mode"><input id="alternative" type="checkbox"> Use fallback when lactate is unavailable</label><small id="modelNote"></small>
+<details id="options"><summary>Exploratory analyses</summary>
+<label class="mode"><input id="compare" type="checkbox"> Show the post hoc six-predictor model</label>
+<small>Uses only the first six values listed for this assessment. Both models predict the same 24-hour outcome.</small>
+<label class="mode"><input id="alternative" type="checkbox"> Use fallback when lactate is unavailable</label><small id="modelNote"></small></details>
 </section></div>
 <div class="notes"><div><h3 id="outcome"></h3><p id="definition"></p></div><div><h3 id="scope"></h3><p id="warning"></p></div></div>
 <footer><span id="foot"></span><a id="code" href="https://github.com/ccmzhangrui/ahrf-fluid-management-demo/tree/main/reassessment"></a></footer>
-</main><script src="cases.js"></script><script src="viewer.js"></script>
+</main><script src="cases.js"></script><script src="viewer.js?v=manual2"></script>
 </html>

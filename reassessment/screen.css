@@ -82,3 +82,12 @@ footer { gap:10px; flex-wrap:wrap}
 .mode {display:flex;gap:8px;align-items:center;color:var(--purple);margin-top:15px;padding-top:12px;border-top:1px solid var(--line);font-size:15px;cursor:pointer}
 .mode input {width:16px;height:16px}
 #modelNote {display:block;margin-top:4px;line-height:1.35}
+
+[hidden]{display:none!important}
+#options{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+#options summary{font-size:14px}
+#options .mode{margin:10px 0 2px;padding:0;border:0;font-size:14px}
+#options small{display:block;margin-left:24px}
+#options input{flex:none}
+.scores{gap:10%;align-items:start}
+@media(max-width:500px){.scores{gap:6%}.legend{gap:5px}.legend:before{width:14px;flex-shrink:0}}

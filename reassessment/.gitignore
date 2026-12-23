@@ -6,3 +6,5 @@ __pycache__/
 *.json
 AHRF_12_predictors.html
 private_scores/
+
+AHRF_Manual_Calculator.html
