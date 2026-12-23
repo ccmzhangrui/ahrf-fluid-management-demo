@@ -1,0 +1,194 @@
+'use strict';
+(() => {
+  const el = id => document.getElementById(id);
+  const checksum = 'c99beb6bd1162f80dff44b24f79a1144409790e084a0a3ed713fb666a7c5950e';
+  let model = globalThis.authorisedTrees || null;
+  let factor = 1;
+  const inputs = [];
+  const original = new Map();
+  const units = {};
+  const names = ['Falling balance', 'Positive balance', 'Negative balance', 'Falling blood pressure', 'Gap in lactate testing', 'Resolving vasopressor use'];
+  const option = (select, name, value) => select.add(new Option(name, value));
+  names.forEach((name, n) => option(el('case'), (n+1)+' · '+name, n));
+  cases[0].forEach(([h], i) => option(el('hour'), '+'+h+' h', i));
+  el('hour').value = '11';
+
+  function field(index, parent, title, detail, unit, options) {
+    const row = document.createElement('div');
+    row.className = 'field';
+    const label = document.createElement('label');
+    label.htmlFor = 'v'+index;
+    label.textContent = title;
+    const small = document.createElement('small');
+    small.textContent = detail;
+    label.append(small);
+    const box = document.createElement('div');
+    box.className = 'control';
+    const input = document.createElement(options ? 'select' : 'input');
+    inputs[index] = input;
+    input.id = label.htmlFor;
+    box.append(input);
+    if (options) {
+      option(input, 'Missing', '');
+      options.forEach((text, n) => option(input, text, n));
+    } else {
+      input.type = 'number';
+      input.step = index === 10 ? '1' : 'any';
+      input.placeholder = '—';
+      input.autocomplete = 'off';
+      if (unit) {
+        const suffix = document.createElement('span');
+        units[index] = suffix;
+        suffix.id = 'unit'+index;
+        suffix.textContent = unit;
+        input.setAttribute('aria-describedby', suffix.id);
+        input.style.setProperty('--unit', unit === 'mmol/L' ? '53px' : unit.length > 2 ? '49px' : '32px');
+        box.append(suffix);
+      }
+    }
+    input.addEventListener('input', () => {
+      original.delete(index);
+      invalidate();
+    });
+    row.append(label, box);
+    el(parent).append(row);
+  }
+  field(8,'volume','Net balance','Previous 24 h','mL');
+  field(11,'volume','Net balance','Previous 2 h','mL');
+  field(4,'renal','Last creatinine','Previous 24 h','mg/dL');
+  field(5,'renal','Creatinine change','Paired values in 24 h','mg/dL');
+  field(3,'renal','Last KDIGO stage','Previous 24 h','',['0','1','2','3']);
+  field(1,'pressure','Last MAP','Previous 2 h','mm Hg');
+  field(2,'pressure','Lowest MAP','Previous 6 h','mm Hg');
+  field(10,'pressure','Vasoactive drugs','Number active now','');
+  field(9,'pressure','Circulatory stability','Previous 6 h','',['No','Yes']);
+  field(6,'lactate','Last lactate','Previous 12 h','mmol/L');
+  field(7,'lactate','Lactate change','Paired values in 24 h','mmol/L');
+  field(0,'timing','ICU admission to T0*','Fixed for the stay','h');
+
+  function read(i) {
+    if (inputs[i].value === '') return null;
+    if (original.has(i)) return original.get(i);
+    return Number(inputs[i].value) / ([4,5].includes(i) ? factor : 1);
+  }
+  function setValue(i, value) {
+    if (value == null) {
+      original.delete(i);
+      inputs[i].value = '';
+    } else {
+      original.set(i, value);
+      const x = [4,5].includes(i) ? value * factor : value;
+      inputs[i].value = String(+x.toFixed(7));
+    }
+  }
+  function unitChange(next) {
+    if (next === factor) return;
+    const [a,b] = [read(4),read(5)];
+    factor = next;
+    el('mg').setAttribute('aria-pressed', String(factor === 1));
+    el('um').setAttribute('aria-pressed', String(factor !== 1));
+    [a,b].forEach((v,j) => {
+      units[4+j].textContent = factor === 1 ? 'mg/dL' : 'µmol/L';
+      setValue(j+4, v);
+    });
+  }
+  function notice(text) {
+    el('notice').hidden = !text;
+    el('notice').textContent = text;
+  }
+  function invalidate() {
+    notice('');
+    inputs.forEach(i => i.removeAttribute('aria-invalid'));
+    el('error').hidden = true;
+    el('risk').textContent = '—';
+    el('ruler').hidden = true;
+    el('origin').textContent = model ? 'Select Calculate probability to update.' : 'Custom values require the authorised model file. Load it locally or restore an example.';
+  }
+  function reject(i, text) {
+    el('error').hidden = false;
+    el('error').textContent = text;
+    inputs[i].setAttribute('aria-invalid','true');
+    inputs[i].focus();
+  }
+  function calculate(scroll) {
+    invalidate();
+    const v = inputs.map((_, i) => read(i));
+    for (let i=0; i<12; i++) {
+      if (!inputs[i].validity.valid || (v[i] !== null && !Number.isFinite(Math.fround(v[i])))) return reject(i,'Check the highlighted number.');
+    }
+    if (v[0] == null || v[0]<0) return reject(0,'Enter the hours from ICU admission to the qualifying assessment.');
+    if (v.slice(1).every(x => x == null)) return reject(8,'Enter assessment values or restore a synthetic example.');
+    for (const i of [1,2,4,6]) {
+      if (v[i] !== null && v[i] <= 0) return reject(i,'Use a positive measurement or leave the field blank.');
+    }
+    if (v[10] !== null && (!Number.isInteger(v[10]) || v[10]<0)) return reject(10,'Enter a non-negative whole number of drugs.');
+    if (v[1] !== null && v[2] !== null && v[1] < v[2]) return reject(2,'The lowest MAP in 6 h cannot exceed the last MAP in 2 h.');
+    if (v[9] === 1 && (v[1] === null || v[2] === null || v[10] === null || v[1]<65 || v[10]>=2))
+      return reject(9,'Check the stability rule. A Yes requires MAP coverage, last MAP ≥65 mm Hg and fewer than two active drugs.');
+    for (const i of [5,7]) {
+      if (v[i] !== null && (v[i-1] === null || v[i] >= v[i-1])) return reject(i,'A change requires a last measurement and a positive earlier value. Check the sign and units.');
+    }
+    const example = cases[+el('case').value][+el('hour').value];
+    const matches = v.every((x,i) => x === example[i+3]);
+    if (!model && !matches) {
+      notice('To calculate edited values, load the authorised model file on this device. Example mode only shows the 216 original case assessments.');
+      el('load').focus();
+      return;
+    }
+    const p = model ? jointForecast(model,v) : example[1];
+    const first = example[0];
+    const caption = (matches ? 'Case '+(+el('case').value+1) : 'Custom scenario')+' · Hours '+first+'–'+(first+24)+' after stabilisation';
+    el('origin').textContent = caption + (v[6] === null ? '. Without baseline lactate, the study cannot confirm success.' : '');
+    el('risk').textContent = (100*p).toFixed(1)+'%';
+    el('ruler').hidden = false;
+    el('ruler').querySelector('i').style.width = p*100+'%';
+    if (scroll && window.innerWidth<=970) document.querySelector('aside').scrollIntoView({block:'start'});
+  }
+  function restore() {
+    const row = cases[+el('case').value][+el('hour').value];
+    row.slice(3).forEach((value,i) => setValue(i,value));
+    calculate(false);
+  }
+  function ready() {
+    el('ready').textContent = 'Local model ready';
+    el('introMode').hidden = true;
+    el('load').hidden = true;
+  }
+  el('load').onclick = () => el('file').click();
+  el('file').onchange = async () => {
+    const file = el('file').files[0];
+    if (!file) return;
+    try {
+      if (file.size>1000000) throw new Error();
+      const bytes = await file.arrayBuffer();
+      const digest = new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
+      const hex = Array.from(digest, b => b.toString(16).padStart(2,'0')).join('');
+      if (hex !== checksum) throw new Error();
+      model = JSON.parse(new TextDecoder().decode(bytes));
+      ready();
+      calculate(false);
+    } catch {
+      notice('Model not loaded. Select the original study export in JSON format. No data were sent.');
+    }
+    el('file').value = '';
+  };
+  el('mg').onclick = () => unitChange(1);
+  el('um').onclick = () => unitChange(88.4);
+  el('clear').onclick = () => {
+    inputs.forEach((_,i) => setValue(i,null));
+    invalidate();
+    inputs[8].focus();
+  };
+  el('restore').onclick = el('case').onchange = el('hour').onchange = restore;
+  el('form').onsubmit = e => {e.preventDefault();calculate(true);};
+  function explain(id) {
+    el('description').replaceChildren(el(id).content.cloneNode(true));
+    el('info').showModal();
+    el('info').scrollTop = 0;
+  }
+  el('guide').onclick = () => explain('measures');
+  el('about').onclick = () => explain('limitations');
+  el('close').onclick = () => el('info').close();
+  if (model) ready();
+  restore();
+})();

@@ -2,6 +2,8 @@
 
 **[Explore the six synthetic cases](https://ccmzhangrui.github.io/ahrf-fluid-management-demo/reassessment/)**
 
+**[Open the 12-predictor calculator](https://ccmzhangrui.github.io/ahrf-fluid-management-demo/reassessment/calculator/)**
+
 AHRF Fluid Balance Study Group
 
 Dynamic prediction of negative fluid balance without adverse events in acute hypoxaemic respiratory failure: the effects of reassessment and outcome ascertainment
@@ -101,3 +103,32 @@ In selection.json, folds 0 through 4 correspond to validation folds 1 through 5 
 * **current_nested** drops the historical data source entirely and repeats selection within current training folds. This is a different development strategy. Its performance difference does not estimate the bias from patient overlap.
 
 Overlap.csv counts matched patients and assessments. Performance.csv reports point estimates, paired differences versus the original model and pointwise percentile intervals from 2000 patient draws with fixed predictions. The net-benefit columns use an exploratory review threshold of 0.10 per 100 assessments. The day-one contrast starts at hour 4 to exclude the common initial score. Keep the original folds, seed, class definitions and feature budget fixed. These checks cannot undo earlier design decisions or establish real-time performance.
+
+### Calculator for synthetic assessments
+
+The [calculator](calculator/) shows all 12 values for each of 216 synthetic assessments. The main viewer still provides the comparison with six predictors. Example mode displays the precomputed probability for the selected case and hour. Editing any input clears that result. To calculate a new synthetic scenario, load the original study export on the authorised device. The calculator evaluates the four-class model in memory, with no alternate fit or local calibration. It does not transmit inputs, persist assessments or include model weights. Use synthetic values only. This is a retrospective research demonstration with unverified real-time availability of some measurements.
+
+[PhysioNet guidance](https://physionet.org/news/post/mimic-derived-datasets-models/) applies to derived models. Keep model files private. The study fit must be reproduced on the approved inputs in the exact original row and feature order with XGBoost 3.0.5. The calculator checks the SHA-256 digest of the local export against the original. A different fit cannot be substituted.
+
+~~~sh
+python analysis/export_local_model.py /secure/prepared/archive.ubj /secure/AHRF_local.json
+node calculator/check.cjs /secure/AHRF_local.json
+~~~
+
+Open the downloaded calculator/index.html in a browser with Web Crypto support, select **Load local model**, then choose the local JSON. Keep the relative paths to cases.js and the calculator files unchanged. Changes in the two paired laboratory values are signed differences. Creatinine unit changes apply to both fields. The hour selector loads a new example at that hour. It is not a thirteenth predictor.
+
+### Why did reselection change the estimates?
+
+These exploratory analyses start with the same linked tables as the overlap audit. Use a fresh, empty choices directory. Never commit intermediate data. Use the historical selection environment for step 1, then the evaluation environment for steps 2 and 3.
+
+~~~sh
+python analysis/panel_stability.py /secure/historical.csv /secure/development.csv /secure/choices
+python analysis/panel_effects.py /secure/development.csv /secure/external.csv /secure/choices /secure/panels
+python analysis/panel_refits.py /secure/development.csv /secure/external.csv /secure/panels
+~~~
+
+1. Vary only the source of selection data, the eligibility of the lactate change term, or the inner resampling seed. Match historical sample sizes by people, without matching event counts or numbers of visits. Exclude every current validation patient before each selection. The historical sample for the matched-size experiments excludes all current patients.
+2. Refit the lists with the original settings and folds. Assess complete outcomes at hours 2–72. Paired intervals use 2000 patient-level resamples, conditional on predictions. Fixed-size substitutions restore a group and remove the lowest-ranked alternatives. A separate 32-combination analysis averages changes over all 120 orders of five operations. These include dropping new terms and restoring four clinical groups. Intermediate models vary in size. This decomposition describes differences between fitted lists, not causality or patient-level SHAP values.
+3. Hold lists, folds and outcomes fixed and repeat final tree fitting with ten seeds including the original. Ranges across experiments describe sensitivity and are not confidence intervals.
+
+The original and six-predictor fits are preserved. The new experiments explain the earlier analysis and do not select an updated model using external results.

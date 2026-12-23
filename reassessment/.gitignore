@@ -1,0 +1,8 @@
+__pycache__/
+*.ubj
+*.pkl
+*.parquet
+*.csv
+*.json
+AHRF_12_predictors.html
+private_scores/
