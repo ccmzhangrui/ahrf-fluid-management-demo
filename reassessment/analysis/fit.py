@@ -82,7 +82,11 @@ if __name__ == "__main__":
     root = parser.parse_args().private_directory
     tables = []
     for site in S:
-        source = pd.read_csv(root / (site + ".csv"), float_precision="round_trip")
+        source = pd.read_csv(
+            root / (site + ".csv"),
+            dtype={"patient_id": str, "stay_id": str},
+            float_precision="round_trip",
+        )
         assert source.patient_id.notna().all()
         assert not source.duplicated(["stay_id", "elapsed"]).any()
         assert source.orig_known.isin([0, 1]).all()

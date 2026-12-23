@@ -21,7 +21,11 @@ dca = []
 cxs = []
 burden = []
 for k, db in [("mimic-iv", "MIMIC-IV"), ("amsterdam", "AmsterdamUMCdb")]:
-    d = pd.read_csv(D / (k + "_scores.csv"), float_precision="round_trip")
+    d = pd.read_csv(
+        D / (k + "_scores.csv"),
+        dtype={"patient_id": str, "stay_id": str},
+        float_precision="round_trip",
+    )
     d = d.loc[d.elapsed.gt(0)].copy().reset_index(drop=True)
     assert (d.groupby("stay_id", sort=False).elapsed.diff().dropna() == 2).all()
     assert d.groupby("stay_id").elapsed.min().eq(2).all()

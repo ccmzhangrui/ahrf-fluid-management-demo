@@ -18,7 +18,7 @@ Complete outcome records require survival and continued intensive care for 24 ho
 
 ## Reproducing the analysis
 
-Use an authorised, secure environment. Supply two prepared landmark tables as documented in [the schema](analysis/schema.md). No database extracts, fitted trees, individual scores or linkage keys are distributed. These scripts start after cohort assembly, time alignment and outcome classification. They do not extract hospital records or repeat the earlier feature selection. Access requires separate permission from [PhysioNet](https://physionet.org/content/mimiciv/3.1/) and [AmsterdamUMCdb](https://amsterdammedicaldatascience.nl/amsterdamumcdb/).
+Use an authorised, secure environment. Supply two prepared landmark tables as documented in [the schema](analysis/schema.md). No database extracts, fitted trees, individual scores or linkage keys are distributed. These scripts start after cohort assembly, time alignment and outcome classification. They do not extract hospital records. A separate script audits historical selection. Access requires separate permission from [PhysioNet](https://physionet.org/content/mimiciv/3.1/) and [AmsterdamUMCdb](https://amsterdammedicaldatascience.nl/amsterdamumcdb/).
 
 Run from this directory. Keep data and all fitted files outside the repository.
 
@@ -29,13 +29,13 @@ python analysis/evaluate.py /secure/prepared /secure/estimates
 python analysis/examples.py /secure/prepared > /secure/examples.js
 ~~~
 
-The fit uses five patient groups for internal assessment. The full MIMIC-IV fit scores AmsterdamUMCdb unchanged. The model estimates four mutually exclusive probabilities and sums the first two. Preserve the original landmark order, numeric identifiers and precision for exact replication. Open index.html locally to use the examples without fitting anything. Each example row holds hour, 12- and six-predictor probabilities and the 12 values in the order of F in fit.py. Predictor histories are illustrative, not a physiological simulator.
+The fit uses five patient groups for internal assessment. The full MIMIC-IV fit scores AmsterdamUMCdb unchanged. The model estimates four mutually exclusive probabilities and sums the first two. Preserve the original landmark order, identifier strings and precision for exact replication. Open index.html locally to use the examples without fitting anything. Each example row holds hour, 12- and six-predictor probabilities and the 12 values in the order of F in fit.py. Predictor histories are illustrative, not a physiological simulator.
 
 ## Reading the output
 
 The scripts write aggregate results to the private output directory. Sets compares complete outcomes with all classifiable assessments. Models and Paired report the AUROC, Brier score and exploratory review measures. Hours are relative to TP. First, lag and 6h carry forward the hour 2 score, the preceding score, or the score from hours 2, 8, 14 and 20. Each comparison uses the current 24-hour outcome. A carried score originally targeted an earlier window.
 
-Intervals use 2000 paired patient bootstrap draws within each database, conditional on the scores. Predictor count and frequency comparisons were exploratory. The additional analyses of source timestamps need the original hospital event histories and are outside the scope of these scripts.
+Intervals use 2000 paired patient bootstrap draws within each database, conditional on the scores. Predictor count and frequency comparisons were exploratory. The timestamp comparisons require prepared screened inputs. The scripts do not reconstruct event histories from the raw tables.
 
 ## Timing sensitivity analysis
 
@@ -53,3 +53,27 @@ The script retains the original folds. Patients with no originally classifiable 
 | exactmask | Time screened, paired masking | Complete follow-up, reconstructed labels |
 
 For paired masking, each training example appears once with its recorded features and once with its lactate features suppressed, with half weight on each copy. At prediction time the model sees one row with whatever values the time rule permits. The optional fallback in the demonstration uses exactmask only at assessments without a valid lactate concentration in the preceding 12 hours. All other predictions stay unchanged. The same rule is applied anew at each earlier assessment before carrying its forecast forward. A missing paired change alone does not trigger fallback. Select case 05 at hour 24 to see the difference. The candidate was developed after examining performance in the two databases. It has no independent prospective validation. Complete follow-up selects survivors who remained in intensive care and cannot be determined prospectively.
+
+### Reassessment through 72 hours, model diagnostics and fluid balance trajectory phenotypes
+
+Run the following commands in order on prepared tables, in a private directory. The [input definitions](analysis/schema.md) describe how to keep both group membership and score timing independent of outcome completeness. All key columns must retain their original text representation.
+
+~~~sh
+python analysis/diagnostics.py /secure/prepared /secure/results
+python analysis/reassessment_72h.py /secure/results/private_scores /secure/results/schedules
+python analysis/phenotypes.py /secure/prepared /secure/results/private_scores /secure/results/phenotypes
+~~~
+
+* **Diagnostics** refits the fixed 12 predictors with observed class labels. It reports training variance inflation factors, mean absolute contributions on the four raw margins, decile calibration and paired changes under the timestamp rules. The fold estimates condition on the historical predictor list. Some patients also contributed to its selection. Keep the entire output directory private, including `private_scores`.
+* **Schedules** builds 2-hourly, 6-hourly and initial-only predictions before restricting to complete outcomes. The initial score was issued at hour 2 and the 6-hourly updates start at hour 2. Neither resets at midnight. Every comparison uses the same subsequent 24 hours at a given assessment. An older score originally targeted an earlier window.
+* **Phenotypes** derives two clusters from four consecutive 6-hour net balances ending at circulatory stabilisation in MIMIC-IV. It applies the same limits and centres in AmsterdamUMCdb. Assignment is by stay. Rates, discrimination and contrasts use the same 2000 patient-level resamples, conditional on scores and assigned clusters. These exploratory groups cannot identify a treatment effect or establish the best update frequency.
+
+### Earlier predictor selection
+
+Run this step only to audit the earlier selection cohort (Tables S22 and S23). In a **separate environment**, install the versions in analysis/requirements.txt with xgboost **3.4.1** in place of 3.0.5. Run the command below.
+
+~~~sh
+python analysis/historical_selection.py /secure/historical.csv /secure/earlier_selection.csv
+~~~
+
+The input is the earlier MIMIC-IV training sample of 147,701 classifiable rows, with patient_id, orig_label and the ordered 104 candidate fields in MODEL_CANDIDATES. Supply the original order and precision. The six unresolved source variables and seven duplicate or audit terms were excluded before this step. The code repeats the three inner patient folds in the full sample and in each of five training folds. The one full-sample list was fixed for the later analyses. Do not repeat selection on the evaluation cohorts.

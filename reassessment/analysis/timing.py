@@ -162,7 +162,11 @@ if __name__ == "__main__":
     cli.add_argument("private_directory", type=Path)
     root = cli.parse_args().private_directory
     data = [
-        pd.read_csv(root / (site + "_timing.csv"), float_precision="round_trip")
+        pd.read_csv(
+            root / (site + "_timing.csv"),
+            dtype={"patient_id": str, "stay_id": str},
+            float_precision="round_trip",
+        )
         for site in S
     ]
     for site, d in zip(S, refit(*data, folder=root)):
