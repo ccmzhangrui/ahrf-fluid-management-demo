@@ -6,7 +6,7 @@
 
 AHRF Fluid Balance Study Group
 
-Dynamic prediction of negative fluid balance without adverse events in acute hypoxaemic respiratory failure: the effects of reassessment and outcome ascertainment
+Outcome ascertainment and the value of repeated predictions of negative fluid balance without adverse events in acute hypoxaemic respiratory failure
 
 This directory accompanies the analysis of repeated 24-hour forecasts in acute hypoxaemic respiratory failure. It is separate from the earlier demonstration at the repository root. The six cases were constructed for teaching. They contain no patient records. The page displays precomputed probabilities from the original full development fits, accepts no patient input and makes no treatment recommendation.
 
@@ -144,7 +144,7 @@ python analysis/paired_sensitivity.py /secure/prepared /secure/paired
 The script recreates the original 12-predictor fits, then changes the input histories at scoring without refitting for each timestamp rule. The first-day comparison starts at hour 4 because all schedules use the same score at hour 2. For each later assessment the reference is the initial probability or the last scheduled six-hourly probability. Both forecasts are compared with the same subsequent 24-hour outcome. Carrying an earlier forecast forward changes its target window.
 
 * `checks.csv` provides checks on discrimination and calibration at hours 2–72.
-* `paired.csv` gives the AUROC for each schedule and the paired difference. Use `hours=4-24` and `restriction=Complete` for Figure 1I and Table S21a. Table S21b also uses `Both_available` (lactate available at the initial and current assessments under each rule) and `All_three_scores_all_clocks` (available at all three relevant assessments under every rule in that database). Overlapping windows can share one test. The first restriction can yield different denominators across rules.
+* `paired.csv` gives each AUROC and the paired difference. Use `hours=2-72` and `restriction=Complete` for Figure 1I and Table S15B. Use `hours=4-24` for the first-day analysis in Table S21A. Table S21B separately uses reconstructed outcomes from the timing analysis. The optional availability checks in this file restrict baseline lactate at the initial and current assessments, or at all three scheduled assessments under every clock. Overlapping windows can share one test.
 * `clock_contrasts.csv` subtracts the update gain under one timestamp rule from the gain under another on identical assessments. Use the columns `clock` minus `minus`. These are paired differences of differences. The comparison is omitted when the eligible set can change across rules.
 
 Each database uses the same 2000 resamples of patients across schedules and input rules. The estimates condition on fixed predictions. Pointwise percentile intervals do not adjust for multiple comparisons. The timing checks are post hoc. They cannot reconstruct the exact historical version of a result or establish that repeating a forecast improves treatment decisions.
@@ -161,3 +161,17 @@ python analysis/link_lactate.py /secure/prepared /secure/source /secure/paired
 The first command uses the same prepared inputs as the paired analysis. It applies each replacement at both the current and reference times. The columns in `substitutions.csv` include each AUROC and their difference. The single-group rows alter just the indicated inputs in the archived model. They are not additive components. `availability.csv` counts paired lactate availability by rule. `input_changes.csv` counts changed or missing inputs. The registration-only relaxation on an otherwise screened background is distinct from replacing lactate alone on an archived background.
 
 The optional second command requires PyArrow (tested with 21.0.0). Use the approved AmsterdamUMCdb source export and the locked assessment times described in [the schema](analysis/schema.md). The script verifies that the prepared lactate levels and changes match source-derived values under both alternatives at all complete assessments. It reports only grouped counts and update delays in `lactate_linkage.csv`. The historical standardised laboratory extract and the item-level export differ at some assessments. The [data dictionary](https://github.com/AmsterdamUMC/AmsterdamUMCdb/wiki/numericitems) distinguishes registration from an update. Neither field is a verified bedside release time.
+
+### Ranking at a common hour and within the same stay
+
+After running diagnostics, run the following command outside a public data directory.
+
+~~~sh
+python analysis/rank_checks.py /secure/results/private_scores /secure/results/ranking
+~~~
+
+Use hours 2–72 in both files for Tables S15a and S15b. Figure 1J uses the Archive rows comparing every two hours with every six hours. Earlier probabilities are carried forward before restricting the evaluation to complete outcomes. No model is refitted. The code also provides first-day estimates and additional same-hour comparisons for sensitivity checks.
+
+* `same_hour.csv` compares a success with a failure in a different patient at the same hour after stabilisation. The numerator and denominator are summed over hours, giving more weight to hours with more eligible pairs. A tie receives half credit. Patient bootstrap draws start from all scored patients and preserve the paired comparisons.
+* `within_stay.csv` compares times in the same stay. We require both a complete success and a complete failure. We average stay-specific AUROCs within a patient and give each eligible patient equal weight. The initial score is constant within a stay and is omitted. Resampling is restricted to the contributing patients.
+* Both analyses use 2000 patient-level percentile bootstrap replicates (seed 48027) with predictions fixed. Confidence intervals are pointwise. Outcome windows overlap. The within-stay subset is defined by later outcomes and cannot identify a treatment window. Neither analysis validates real-time availability or a treatment rule.
