@@ -1,0 +1,11 @@
+AHRF_local.json
+*.ubj
+*.pkl
+*.txt
+*.log
+*.env
+*.pem
+*.key
+*.csv
+*.parquet
+*.zip

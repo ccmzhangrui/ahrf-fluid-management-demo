@@ -1,0 +1,23 @@
+# Use a dedicated origin. Replace the hostname, certificate paths and proxy
+# secret before enabling. The proxy secret must match the service environment.
+server {
+    listen 443 ssl;
+    server_name research.example.org;
+    ssl_certificate /etc/ahrf/certificate.pem;
+    ssl_certificate_key /etc/ahrf/key.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    access_log off;
+    client_max_body_size 1024;
+    location / {
+        auth_basic "AHRF research access";
+        auth_basic_user_file /etc/ahrf/research.htpasswd;
+        proxy_pass http://127.0.0.1:8765;
+        proxy_set_header Host $host;
+        proxy_set_header X-AHRF-User $remote_user;
+        proxy_set_header X-AHRF-Proxy "REPLACE_WITH_64_RANDOM_HEX_CHARACTERS";
+        proxy_set_header Cookie "";
+        proxy_set_header Authorization "";
+        proxy_set_header Connection "";
+        proxy_cache off;
+    }
+}

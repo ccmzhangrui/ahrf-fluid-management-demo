@@ -10,6 +10,18 @@ Outcome ascertainment and the value of repeated predictions of negative fluid ba
 
 This directory accompanies the analysis of repeated 24-hour forecasts in acute hypoxaemic respiratory failure. It is separate from the earlier demonstration at the repository root. The six cases were constructed for teaching. They contain no patient records. The page displays precomputed probabilities from the original full development fits, accepts no patient input and makes no treatment recommendation.
 
+## Research calculator access
+
+For a synthetic demonstration, open **Example cases** in the calculator. The standard manual form runs locally with an authorised model export. For an invited demonstration without an export, open the complete private link supplied by the host. Only the host has the fitted weights. A bare live page has no access to a session.
+
+An invitation is valid for up to four hours and 240 calculations across all visitors. It ends if the study host disconnects permanently. Use synthetic values only. The invitation implementation uses an outbound secure WebSocket connection to the EMQX public test broker. The browser and study host encrypt the requests and responses before sending them. The broker can observe IP addresses, message sizes, timings and routing information. Anyone with the full link can submit requests during the session. Never post an invitation in this repository. This trial does not support clinical use, patient data or continuous availability. For ongoing access use an approved, authenticated service on a dedicated host.
+
+The [service source](service/) contains the application and verification scripts. The fitted model is excluded. No web server runs on GitHub Pages.
+
+## Predictor selection and final training
+
+The original panel came from 117 candidates. Source and redundancy checks left 104, minimum 30% observed coverage left 83, and pairwise screening left 79. Patient-grouped teacher fits ranked predictors by held-out mean absolute contributions. A mandatory time variable, paired levels and changes, and a collinearity check determined the 12 terms. An early exploratory fit used equal weights for the observed class and teacher probabilities. The released analysis reproduces selection and the observed-outcome model only. The exploratory fit supplied no predictions to the calculator or validation results. See [selection](analysis/historical_selection.py), [fitting](analysis/fit.py), [SHAP and VIF](analysis/diagnostics.py) and [held-out patient exclusion](analysis/isolate_selection.py).
+
 ## What was compared
 
 Starting two hours after the first qualifying time of circulatory stability (TP), each assessment predicts survival over the next 24 hours with a net fluid balance of −1000 mL or lower, without repeated hypotension, renal deterioration or new renal replacement therapy, lactate rise, or escalation of vasoactive support. The last assessment is at hour 72. Its outcome window ends at hour 96.

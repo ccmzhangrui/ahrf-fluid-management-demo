@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src wss://broker.emqx.io:8084; img-src data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>AHRF | 24-hour fluid balance calculator</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2048%2044%22%20width%3D%2240%22%20height%3D%2238%22%20aria-hidden%3D%22true%22%3E%0A%3Cpath%20fill%3D%22%23aa84ed%22%20d%3D%22M19%208C15%205%208%2016%205%2024%202%2032%201%2040%206%2041c3%201%2011-2%2014-4%202-2%201-8%201-13V13q0-4-2-5Zm10%200c4-3%2011%208%2014%2016%203%208%204%2016-1%2017-4%201-10-2-13-4-4-3%202-6-1-11-2-3-1-6-1-13q0-4%202-5Z%22/%3E%0A%3Cpath%20d%3D%22M24%203v13l-10%209m10-9%2010%209%22%20fill%3D%22none%22%20stroke%3D%22%236d41a2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%223.3%22/%3E%0A%3Cpath%20d%3D%22m20%2019-6%206-2%207m4-9-5-1m3%204%203%203m11-10%206%206%202%207m-4-9%205-1m-3%204-3%203%22%20fill%3D%22none%22%20stroke%3D%22%23482573%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%222%22/%3E%0A%3C/svg%3E">
+<link rel="stylesheet" href="layout.css">
+</head>
+<body>
+<header><nav class="wrap">
+<a id="logo" href="https://ccmzhangrui.github.io/ahrf-fluid-management-demo/reassessment/" target="_blank" rel="noreferrer" aria-label="AHRF study"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 44" width="40" height="38" aria-hidden="true">
+<path fill="#d8c3ff" d="M19 8C15 5 8 16 5 24 2 32 1 40 6 41c3 1 11-2 14-4 2-2 1-8 1-13V13q0-4-2-5Zm10 0c4-3 11 8 14 16 3 8 4 16-1 17-4 1-10-2-13-4-4-3 2-6-1-11-2-3-1-6-1-13q0-4 2-5Z"/>
+<path d="M24 3v13l-10 9m10-9 10 9" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.3"/>
+<path d="m20 19-6 6-2 7m4-9-5-1m3 4 3 3m11-10 6 6 2 7m-4-9 5-1m-3 4-3 3" fill="none" stroke="#482573" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>
+</svg>AHRF<span>Fluid balance study</span></a>
+<div><a href="https://ccmzhangrui.github.io/ahrf-fluid-management-demo/reassessment/" target="_blank" rel="noreferrer">Case trajectories</a><a href="https://github.com/ccmzhangrui/ahrf-fluid-management-demo/tree/main/reassessment" rel="noreferrer" target="_blank">Study code ↗</a></div>
+</nav></header>
+<main class="wrap">
+<div class="intro"><div><h1>Fluid balance after stabilisation</h1><p>Acute hypoxaemic respiratory failure · 12-predictor model</p></div>
+<button class="text" id="guide" type="button">Measurement guide <span class="help">?</span></button></div>
+<div class="connection"><span role="status" id="session">Checking invitation…</span><a href="../" referrerpolicy="no-referrer">Local model and example cases ↗</a></div><div class="layout">
+<form id="form" autocomplete="off" novalidate>
+<div class="heading"><h2>New assessment</h2><div class="quick"><button type="button" id="sample" class="subtle">Fill example</button><button class="text" type="button" id="clear">Clear</button></div></div>
+<p class="hint"><b>Synthetic inputs only.</b> Do not enter patient data. Leave missing measurements blank.</p>
+<div class="fields">
+<fieldset><legend>Fluid balance</legend><div id="volume"></div></fieldset>
+<fieldset><legend>Kidney function</legend><div class="toggle" role="group" aria-label="Creatinine units"><button type="button" id="mg" aria-pressed="true">mg/dL</button><button type="button" id="um" aria-pressed="false">µmol/L</button></div><div id="renal"></div></fieldset>
+<fieldset><legend>Circulation</legend><div id="pressure"></div></fieldset>
+<fieldset><legend>Lactate</legend><div id="lactate"></div><div class="entry">Cohort entry</div><div id="timing"></div></fieldset>
+</div>
+<p id="error" role="alert" hidden></p>
+<div class="actions">
+<button type="submit" class="primary" id="calculate">Calculate probability</button>
+<div id="feedback"><strong id="count"></strong><p id="next" aria-live="polite"></p></div>
+</div>
+</form>
+<aside>
+<section class="forecast" id="forecast" tabindex="-1">
+<div class="overline"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg>Next 24 hours</div>
+<h2>Probability of meeting the joint target</h2>
+<div aria-live="polite" aria-atomic="true"><output id="risk">—</output><p id="origin"></p></div>
+<div id="ruler" hidden aria-hidden="true"><div><i></i></div><div class="axis"><span>0</span><span>25</span><span>50</span><span>75</span><span>100%</span></div></div>
+<div class="definition"><h3>Joint target</h3>
+<p>Survival with a net fluid balance of <strong>−1,000 mL or lower</strong> and no recorded adverse events.</p>
+<details><summary>Four adverse events</summary>
+<ul><li>Repeated hypotension</li><li>Worsening acute kidney injury or new renal replacement therapy</li><li>Lactate rise</li><li>Escalation of vasoactive support</li></ul></details></div>
+</section>
+<div class="notes"><h3>Research use only</h3><p>Use synthetic inputs only. This model estimates outcomes under observed care. It cannot determine whether diuretics would help.</p>
+<button class="text" id="about">Performance and limitations ↗</button></div>
+</aside></div>
+<footer>This demonstration sends encrypted synthetic inputs and predictions via EMQX. The relay can see connection metadata. <span>Original model · Research use only</span></footer>
+</main>
+<dialog id="info"><div class="modal"><button type="button" id="close" aria-label="Close">×</button><div id="description"></div></div></dialog>
+<template id="measures"><h2>Measurement guide</h2>
+<p>This calculator reproduces the original research model. The study assessed adults with acute hypoxaemic respiratory failure after at least 48 h of invasive ventilation and circulatory stabilisation. The study generated a score every 2 h from hour 2 through hour 72. The last window ended at hour 96.</p>
+<h3>Getting started</h3><p>Enter synthetic values or fill the example and edit any field. Select Calculate probability to send the 12 synthetic inputs to the study host via an encrypted connection. Do not post the invitation publicly. Changes clear the old result. The study host returns the joint probability rounded to one decimal place.</p><h3>Time windows</h3><p>Use records available by the assessment time. A lookback window includes its end and excludes its start. A blank is missing. Enter zero only when a zero was observed or established by the recording rule.</p>
+<h3>Net balance and cohort entry</h3><p>Subtract output from intake in each window. Both must be documented. Keep the sign. The 2 h window is part of the 24 h window. Entry time is the interval from intensive care unit (ICU) admission to the first qualifying respiratory assessment (T0*), not hours since stabilisation. T0* required ≥48 h of invasive ventilation, PaO₂/FiO₂ ≤300 mm Hg and PEEP ≥5 cm H₂O within 2 h.</p>
+<h3>Kidney function and lactate</h3><p>Use the last recorded KDIGO stage in 24 h. For creatinine, use the last value in 24 h. For lactate, use the last value in 12 h. For each change, subtract the last eligible earlier result from the last value. Both must be within 24 h and at least 1 h apart. Leave the change blank when the pair is unavailable. Use the same unit for both creatinine fields. A value in µmol/L is divided by 88.4 to obtain mg/dL.</p>
+<h3>Circulation</h3><p>MAP means mean arterial pressure. Use the last MAP within 2 h and lowest MAP within 6 h. Count active vasoactive agents at positive rates with ≥5 comparable hourly observations over 6 h and no unresolved exposure. If coverage is insufficient, leave the count blank.</p>
+<p>Stability is reassessed over 6 h. Select No for two successive MAP readings below 65 mm Hg within 1 h, a last MAP below 65 mm Hg, new or increased vasoactive support, norepinephrine ≥0.2 µg/kg/min or ≥2 active agents. Otherwise select Yes only with a MAP in 2 h, MAP in both halves of the 6 h window and adequate drug coverage. Select Missing if uncertain. This indicator differs from the initial eligibility rule.</p></template>
+<template id="limitations"><h2>Model performance</h2><p>Archived forecasts with complete outcome records. These assessments required 24 h of survival, continued intensive care and monitoring of all components.</p>
+<table><thead><tr><th>Database</th><th>Assessments</th><th>AUROC (95% CI)</th></tr></thead><tbody><tr><td>MIMIC-IV</td><td>5,676</td><td>0.731 (0.681–0.777)</td></tr><tr><td>AmsterdamUMCdb</td><td>2,646</td><td>0.718 (0.647–0.775)</td></tr></tbody></table>
+<p>The predictor list came from an earlier, overlapping cohort. Removing each validation fold from earlier selection reproduced the same list in all five folds. The model fitted on all eligible MIMIC-IV records was applied to AmsterdamUMCdb. Mean predicted and observed success were 7.8% and 10.7% in MIMIC-IV, and 11.1% and 14.4% in AmsterdamUMCdb.</p>
+<p>Some archived summaries crossed the intended cut-off. Restricting predictors by available timestamps reduced AUROC to 0.671 and 0.595. Allowing lactate registered by scoring but updated later gave 0.702 in AmsterdamUMCdb. These rules do not establish bedside availability.</p>
+<h3>About this tool</h3><p>The study host runs the original 12-predictor model. It sums the first two of four class probabilities. The model does not switch to a fallback or apply local recalibration. Without baseline lactate the study cannot confirm success.</p><p>Use only synthetic inputs. Do not enter patient data or use this research tool to select treatment.</p></template>
+<script src="validate.js"></script>
+<script src="channel.js"></script>
+<script src="session.js"></script>
+<script src="app.js"></script>
+</body></html>
