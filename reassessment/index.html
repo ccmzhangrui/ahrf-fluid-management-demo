@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AHRF | Fluid balance reassessment</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="screen.css">
+<header><div class="frame"><div class="mark"><svg viewBox="0 0 42 32" width="39" aria-hidden="true"><path d="M2 19H11L16 5L22 27L27 13L31 19H40" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>AHRF <span id="by"></span></div><button id="lang"></button></div></header>
+<main class="frame">
+<div class="top"><div><h1 id="title"></h1><p id="sub"></p></div><label><span id="which"></span><select id="sel"></select></label></div>
+<section class="time">
+<div class="controls"><strong id="time"></strong><div><button id="minus">−2 h</button><button id="plus">+2 h</button></div></div>
+<div id="rail"><input id="hour" type="range" min="2" max="72" step="2" value="24"><div class="jumps"></div></div>
+</section>
+<div class="pair">
+<div class="values"><h2 id="at"></h2><dl id="basics"></dl><details id="details"><summary id="more"></summary><dl id="other"></dl></details></div>
+<section class="chart"><h2 id="target"></h2><p id="window"></p>
+<div class="scores"><div><div class="legend" id="m12"></div><b id="p12"></b></div><div><div class="legend" id="m6"></div><b id="p6"></b></div></div>
+<div id="graph"></div><div class="caption" id="axis"></div>
+</section></div>
+<div class="notes"><div><h3 id="outcome"></h3><p id="definition"></p></div><div><h3 id="scope"></h3><p id="warning"></p></div></div>
+<footer><span id="foot"></span><a id="code" href="https://github.com/ccmzhangrui/ahrf-fluid-management-demo/tree/main/reassessment"></a></footer>
+</main><script src="cases.js"></script><script src="viewer.js"></script>
+</html>
