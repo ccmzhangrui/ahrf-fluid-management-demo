@@ -29,3 +29,26 @@ dialog{color:var(--ink);border:none;border-radius:14px;max-width:min(620px,94vw)
 @media(max-width:970px){#pickers{gap:16px;flex:1 1 100%}#pickers label{flex-wrap:nowrap}#ready{font-size:13px}}
 @media(max-width:670px){.switch{width:100%}.switch button{flex:1;padding:9px 5px}.toolbar{gap:8px}#pickers{display:grid;width:100%;gap:6px}.subtle{flex-shrink:0;padding:8px}#ready{max-width:60%}#sheet{font-size:19px}.field :is(input,select),#pickers select{font-size:16px}#copy{width:100%}}
 @media(max-width:390px){.field{grid-template-columns:1fr 119px}.heading{gap:4px}.toolbar .model{gap:7px}#ready{font-size:12px}}
+
+#feedback {flex:1 1 180px; color:var(--muted); font-size:13px}
+#count {color:var(--dark); font-weight:600}
+#tryExample {margin-top:8px}
+#mobileStatus {display:none}
+#forecast:focus {outline:none}
+.field #error {grid-column:1/-1; margin:0 0 8px; padding:7px 10px; font-size:13px}
+.field:has([aria-invalid="true"]) {padding-top:6px}
+#notice {overflow-wrap:anywhere}
+#next {overflow-wrap:anywhere; margin-top:2px}
+@media(max-width:970px) {
+  #mobileStatus:not([hidden]) {display:flex; position:sticky; top:0; z-index:2; background:#f0ebfa;
+    justify-content:space-between;align-items:center;padding:8px 13px;gap:8px;margin:0 0 12px;
+    border:1px solid #ded3f5;border-radius:8px;color:var(--dark);font-size:14px;font-weight:550}
+  #jump {font-size:13px;white-space:nowrap}
+  #forecast {scroll-margin-top:65px}
+  .field {scroll-margin-top:68px}
+}
+@media(max-width:670px) {
+  #feedback {flex:1 1 100%}
+  .primary {width:100%}
+  #mobileStatus:not([hidden]) {font-size:13px; padding:7px 9px}
+}

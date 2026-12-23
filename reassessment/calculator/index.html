@@ -7,7 +7,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <title>AHRF | 24-hour fluid balance calculator</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2048%2044%22%20width%3D%2240%22%20height%3D%2238%22%20aria-hidden%3D%22true%22%3E%0A%3Cpath%20fill%3D%22%23aa84ed%22%20d%3D%22M19%208C15%205%208%2016%205%2024%202%2032%201%2040%206%2041c3%201%2011-2%2014-4%202-2%201-8%201-13V13q0-4-2-5Zm10%200c4-3%2011%208%2014%2016%203%208%204%2016-1%2017-4%201-10-2-13-4-4-3%202-6-1-11-2-3-1-6-1-13q0-4%202-5Z%22/%3E%0A%3Cpath%20d%3D%22M24%203v13l-10%209m10-9%2010%209%22%20fill%3D%22none%22%20stroke%3D%22%236d41a2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%223.3%22/%3E%0A%3Cpath%20d%3D%22m20%2019-6%206-2%207m4-9-5-1m3%204%203%203m11-10%206%206%202%207m-4-9%205-1m-3%204-3%203%22%20fill%3D%22none%22%20stroke%3D%22%23482573%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%222%22/%3E%0A%3C/svg%3E">
-<link rel="stylesheet" href="layout.css?v=manual2">
+<link rel="stylesheet" href="layout.css?v=manual3">
 </head>
 <body>
 <header><nav class="wrap">
@@ -30,13 +30,14 @@
 <label class="case">Case<select id="case"></select></label>
 <label class="hr">Time after TP<select id="hour"></select></label>
 </div>
-<div class="model" id="access"><span id="ready">Local model required for scoring</span><button id="load" class="subtle" type="button">Load local model</button><input id="file" type="file" accept=".json,application/json" hidden></div>
+<div class="model" id="access"><span id="ready">For new predictions, load AHRF_local.json</span><button id="load" class="subtle" type="button">Load local model</button><input id="file" type="file" accept=".json,application/json" hidden></div>
 </div>
 <p id="notice" role="status" hidden></p>
+<div id="mobileStatus" hidden><span id="mobileText"></span><button type="button" id="jump" class="text">See result ↓</button></div>
 <div class="layout">
 <form id="form" autocomplete="off" novalidate>
 <div class="heading"><h2 id="sheet">New assessment</h2><button class="text" type="button" id="clear">Clear values</button></div>
-<p class="hint" id="hint">Enter synthetic values only. Leave missing measurements blank.</p>
+<p class="hint" id="hint">Manual entry requires the study model. Without the file, choose Example cases to see precomputed results.</p>
 <div class="fields">
 <fieldset><legend>Fluid balance</legend><div id="volume"></div></fieldset>
 <fieldset><legend>Kidney function</legend><div class="toggle" role="group" aria-label="Creatinine units"><button type="button" id="mg" aria-pressed="true">mg/dL</button><button type="button" id="um" aria-pressed="false">µmol/L</button></div><div id="renal"></div></fieldset>
@@ -44,10 +45,15 @@
 <fieldset><legend>Lactate</legend><div id="lactate"></div><div class="entry">Cohort entry</div><div id="timing"></div></fieldset>
 </div>
 <p id="error" role="alert" hidden></p>
-<div class="actions"><button type="submit" class="primary" id="calculate">Check inputs</button><button type="button" id="copy" class="primary" hidden>Use these values in the form</button></div>
+<div class="actions">
+<button type="submit" class="primary" id="calculate">Load model &amp; calculate</button>
+<button type="button" id="copy" class="primary" hidden>Use these values in the form</button>
+<div id="feedback"><strong id="count"></strong><p id="next" aria-live="polite"></p></div>
+</div>
+<button type="button" class="text" id="tryExample">No model file? View an example instead →</button>
 </form>
 <aside>
-<section class="forecast">
+<section class="forecast" id="forecast" tabindex="-1">
 <div class="overline"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg>Next 24 hours</div>
 <h2>Probability of meeting the joint target</h2>
 <div aria-live="polite" aria-atomic="true"><output id="risk">—</output><p id="origin"></p></div>
@@ -77,5 +83,5 @@
 <h3>About this tool</h3><p>The six examples contain precomputed predictions from the original 12-predictor model. Each probability is the sum of two of four class probabilities. No fallback or recalibration is applied. Missing baseline lactate limits interpretation because it prevents confirmation of the outcome.</p><p>In Manual entry, select Load local model and choose the authorised AHRF_local.json file. The private offline edition already includes the model. The public site does not distribute fitted trees. When loaded, calculations run in this tab only. Do not use this tool for patient care.</p></template>
 <script src="../cases.js"></script>
 <script src="score.js"></script>
-<script src="app.js?v=manual2"></script>
+<script src="app.js?v=manual3"></script>
 </body></html>
