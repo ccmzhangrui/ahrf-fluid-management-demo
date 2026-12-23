@@ -132,3 +132,19 @@ python analysis/panel_refits.py /secure/development.csv /secure/external.csv /se
 3. Hold lists, folds and outcomes fixed and repeat final tree fitting with ten seeds including the original. Ranges across experiments describe sensitivity and are not confidence intervals.
 
 The original and six-predictor fits are preserved. The new experiments explain the earlier analysis and do not select an updated model using external results.
+
+### Paired first-day sensitivity analyses
+
+Use the timing tables described in [the schema](analysis/schema.md). Keep the original row order, endpoint, patient groups, predictors and model settings. Run the following command locally in the evaluation environment.
+
+~~~sh
+python analysis/paired_sensitivity.py /secure/prepared /secure/paired
+~~~
+
+The script recreates the original 12-predictor fits, then changes the input histories at scoring without refitting for each timestamp rule. The first-day comparison starts at hour 4 because all schedules use the same score at hour 2. For each later assessment the reference is the initial probability or the last scheduled six-hourly probability. Both forecasts are compared with the same subsequent 24-hour outcome. Carrying an earlier forecast forward changes its target window.
+
+* `checks.csv` provides checks on discrimination and calibration at hours 2–72.
+* `paired.csv` gives the AUROC for each schedule and the paired difference. Use `hours=4-24` and `restriction=Complete` for Figure 1I and Table S21a. Table S21b also uses `Both_available` (lactate available at the initial and current assessments under each rule) and `All_three_scores_all_clocks` (available at all three relevant assessments under every rule in that database). Overlapping windows can share one test. The first restriction can yield different denominators across rules.
+* `clock_contrasts.csv` subtracts the update gain under one timestamp rule from the gain under another on identical assessments. Use the columns `clock` minus `minus`. These are paired differences of differences. The comparison is omitted when the eligible set can change across rules.
+
+Each database uses the same 2000 resamples of patients across schedules and input rules. The estimates condition on fixed predictions. Pointwise percentile intervals do not adjust for multiple comparisons. The timing checks are post hoc. They cannot reconstruct the exact historical version of a result or establish that repeating a forecast improves treatment decisions.
