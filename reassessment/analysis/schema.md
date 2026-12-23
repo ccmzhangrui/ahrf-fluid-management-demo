@@ -21,3 +21,7 @@ Use one file per database, mimic-iv.csv and amsterdam.csv, sorted within each in
 Forecast time s belongs to the history. Outcomes are assigned to (s, s + 24 h]. Laboratory pairs must be at least one hour apart. Keep unavailable values blank. No feature is filled with a future result. Archived hourly bins may nevertheless extend across cutoffs. The study supplement, Tables S1–S4 and S9–S11, gives operational rules and the timestamp audit.
 
 An observed death or a confirmed adverse event establishes failure even if follow-up is incomplete. A balance above target by itself establishes failure only with complete monitoring. All successes require complete outcome records. Selection by complete outcome records is retrospective and does not require complete predictors.
+
+## Timing analysis
+
+For timing.py only, append _timing to each input filename before .csv. Add twelve columns with the same names prefixed by screen_ and two columns named exact_complete and exact_label. The screen columns are the predictor values after applying the timestamp restrictions in supplementary Tables S9 and S10. The exact fields use reconstructed outcomes and the same coding as orig_c and orig_label. Include registered_lactate and registered_lactate_delta24 in the external table. These use measurement and registration by scoring, disregarding the last update time. The data preparation step must establish the mapping from event histories before fitting. The two rules bound alternative interpretations of recorded timestamps. They do not recover the actual first display time.

@@ -23,7 +23,8 @@ function initialise(){
 }
 function selectHour(v){h.value=v;render()}
 function render(){
- const n=+h.value,rows=cases[+obj.value],r=rows[n/2-1];
+ const n=+h.value,rows=(el('alternative').checked?candidate:cases)[+obj.value],r=rows[n/2-1];
+ el('modelNote').textContent=el('alternative').checked?'Refit on complete, retimed outcomes with paired lactate masking. No independent validation.':'Original models fitted to all classifiable outcomes.';
  el('time').textContent='TP + '+n+' h';el('window').textContent='Net balance ≤ −1000 mL without adverse events'+' · TP + '+n+' h  →  TP + '+(n+24)+' h';
  el('minus').disabled=n===2;el('plus').disabled=n===72;
  document.querySelector('.jumps').replaceChildren(...[2,12,24,36,48,60,72].map(v=>{
@@ -34,7 +35,7 @@ function render(){
  el('basics').innerHTML=[8,11,1,10,4,6].map(entry).join('');el('other').innerHTML=[0,2,3,5,7,9].map(entry).join('');
  el('p12').textContent=(100*r[1]).toFixed(1)+'%';el('p6').textContent=(100*r[2]).toFixed(1)+'%';
  const graph=el('graph'),w=Math.max(graph.clientWidth,250),height=w<420?150:172,right=w-11;
- const x=t=>39+(right-39)*(t-2)/70,top=50,y=b=>height-25-(height-40)*b*100/top;
+ const x=t=>39+(right-39)*(t-2)/70,top=60,y=b=>height-25-(height-40)*b*100/top;
  let s='<svg role="img" aria-label="'+copy.axis+'" viewBox="0 0 '+w+' '+height+'">';
  const line=(x1,y1,x2,y2,col)=>'<path d="M'+x1+' '+y1+'L'+x2+' '+y2+'" stroke="'+col+'"/>';
  const txt=(a,b,v,align)=>'<text x="'+a+'" y="'+b+'" font-size="12" fill="#685e77" text-anchor="'+align+'">'+v+'</text>';
@@ -49,6 +50,7 @@ function render(){
  graph.innerHTML=s+'</svg>';
  graph.onclick=e=>selectHour(Math.round(1+35*(e.clientX-graph.getBoundingClientRect().left-39)/(right-39))*2);
 }
+el('alternative').onchange=render;
 h.oninput=render;obj.onchange=render;el('minus').onclick=()=>selectHour(+h.value-2);el('plus').onclick=()=>selectHour(+h.value+2);
 
 window.addEventListener('resize',render);initialise();

@@ -5,3 +5,5 @@ __pycache__/
 *_scores.csv
 mimic-iv.csv
 amsterdam.csv
+*_timing.csv
+*_timing_summary.json

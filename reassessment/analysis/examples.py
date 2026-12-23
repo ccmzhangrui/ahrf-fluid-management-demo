@@ -111,14 +111,20 @@ def example(i, models):
 
 
 if __name__ == "__main__":
-    models = []
-    for name, cols in [("archive", F), ("six_archive", SIX)]:
-        m = xgb.Booster()
-        m.load_model(Path(sys.argv[1]) / (name + ".ubj"))
-        m.set_param({"nthread": 2})
-        models.append((m, cols))
-    print(
-        "const cases = "
-        + json.dumps([example(i, models) for i in range(6)], allow_nan=False)
-        + ";"
-    )
+    for variable, weights in [
+        ("cases", ("archive", "six_archive")),
+        ("candidate", ("exactmask12", "exactmask6")),
+    ]:
+        models = []
+        for name, cols in zip(weights, [F, SIX]):
+            m = xgb.Booster()
+            m.load_model(Path(sys.argv[1]) / (name + ".ubj"))
+            m.set_param({"nthread": 2})
+            models.append((m, cols))
+        print(
+            "const "
+            + variable
+            + " = "
+            + json.dumps([example(i, models) for i in range(6)], allow_nan=False)
+            + ";"
+        )

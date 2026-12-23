@@ -36,3 +36,20 @@ The fit uses five patient groups for internal assessment. The full MIMIC-IV fit 
 The scripts write aggregate results to the private output directory. Sets compares complete outcomes with all classifiable assessments. Models and Paired report the AUROC, Brier score and exploratory review measures. Hours are relative to TP. First, lag and 6h carry forward the hour 2 score, the preceding score, or the score from hours 2, 8, 14 and 20. Each comparison uses the current 24-hour outcome. A carried score originally targeted an earlier window.
 
 Intervals use 2000 paired patient bootstrap draws within each database, conditional on the scores. Predictor count and frequency comparisons were exploratory. The additional analyses of source timestamps need the original hospital event histories and are outside the scope of these scripts.
+
+## Timing sensitivity analysis
+
+Run `python analysis/timing.py /secure/prepared` on the extended [input schema](analysis/schema.md). For a synthetic demonstration of the original and alternative fits, run `python analysis/examples.py /secure/prepared` after both fitting steps. The same synthetic histories are used in both arms of the viewer.
+
+The script retains the original folds. Patients with no originally classifiable outcome are allocated cyclically by sorted ID for the additional fits. Only development patients contribute to fitting. For all comparisons, the assessment cohort is defined separately from the training rule.
+
+| Key | Fitting inputs | Training outcomes |
+|---|---|---|
+| old | Archived | All classifiable |
+| clock | Time screened | All classifiable |
+| complete | Time screened | Complete follow-up, original labels |
+| mask | Time screened, paired masking | Complete follow-up, original labels |
+| exact | Time screened | Complete follow-up, reconstructed labels |
+| exactmask | Time screened, paired masking | Complete follow-up, reconstructed labels |
+
+For paired masking, each training example appears once with its recorded features and once with its lactate features suppressed, with half weight on each copy. At prediction time the model sees one row with whatever values the time rule permits. The optional candidate in the demonstration uses exactmask. The candidate was developed after examining performance in the two databases. It has no independent prospective validation. Complete follow-up selects survivors who remained in intensive care and cannot be determined prospectively.
