@@ -77,3 +77,27 @@ python analysis/historical_selection.py /secure/historical.csv /secure/earlier_s
 ~~~
 
 The input is the earlier MIMIC-IV training sample of 147,701 classifiable rows, with patient_id, orig_label and the ordered 104 candidate fields in MODEL_CANDIDATES. Supply the original order and precision. The six unresolved source variables and seven duplicate or audit terms were excluded before this step. The code repeats the three inner patient folds in the full sample and in each of five training folds. The one full-sample list was fixed for the later analyses. Do not repeat selection on the evaluation cohorts.
+
+### Patient overlap between historical selection and current validation
+
+This post hoc audit needs authorised, linked assessment tables. Keep all inputs and patient-level output private. The historical file above must additionally contain stay_id and t. Use the same patient and stay keys in the two MIMIC-IV tables. In both tables t is the exact assessment time in hours from the same ICU admission, before rounding. Preserve original row order and precision. Identifiers are strings. The development and external files require patient_id, stay_id, t, elapsed, orig_label, orig_known, orig_c and the 104 archived candidate columns (including elapsed, once). Use the original four classes from fit.py. orig_known and orig_c are binary indicators for classifiable and complete outcomes. Include time zero and all later scores, including rows with unknown outcomes. Do not substitute screened measurements. The analysis starts from prepared tables and cannot validate source clocks.
+
+1. Run the historical selection environment (XGBoost 3.4.1).
+
+~~~sh
+python analysis/isolate_selection.py /secure/historical.csv /secure/development.csv /secure/audit
+~~~
+
+2. Run the evaluation environment (XGBoost 3.0.5) on the same files.
+
+~~~sh
+python analysis/overlap_audit.py /secure/historical.csv /secure/development.csv /secure/external.csv /secure/audit/selection.json /secure/audit
+~~~
+
+In selection.json, folds 0 through 4 correspond to validation folds 1 through 5 in Fold_checks.csv. The value −1 denotes a single disjoint historical screen and 5 denotes current-cohort selection on all eligible MIMIC-IV rows for the external fit. The 109 people without classifiable outcomes are assigned cyclically for exclusion only and supply no outcome labels. The fitted models and the roll-forward schedules are evaluated at matching assessment keys.
+
+* **exclude_fold** removes every held-out patient before all historical screening steps. The external fit has no Dutch selection rows by design, so its reference is unchanged.
+* **historical_only** removes all current patients from the earlier selection pool in one pass. The current cohort still supplies the final fitting rows.
+* **current_nested** drops the historical data source entirely and repeats selection within current training folds. This is a different development strategy. Its performance difference does not estimate the bias from patient overlap.
+
+Overlap.csv counts matched patients and assessments. Performance.csv reports point estimates, paired differences versus the original model and pointwise percentile intervals from 2000 patient draws with fixed predictions. The net-benefit columns use an exploratory review threshold of 0.10 per 100 assessments. The day-one contrast starts at hour 4 to exclude the common initial score. Keep the original folds, seed, class definitions and feature budget fixed. These checks cannot undo earlier design decisions or establish real-time performance.
