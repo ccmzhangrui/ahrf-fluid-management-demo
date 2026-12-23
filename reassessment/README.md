@@ -148,3 +148,16 @@ The script recreates the original 12-predictor fits, then changes the input hist
 * `clock_contrasts.csv` subtracts the update gain under one timestamp rule from the gain under another on identical assessments. Use the columns `clock` minus `minus`. These are paired differences of differences. The comparison is omitted when the eligible set can change across rules.
 
 Each database uses the same 2000 resamples of patients across schedules and input rules. The estimates condition on fixed predictions. Pointwise percentile intervals do not adjust for multiple comparisons. The timing checks are post hoc. They cannot reconstruct the exact historical version of a result or establish that repeating a forecast improves treatment decisions.
+
+### Trace the archived estimates and isolate the input changes
+
+The reference analysis used a fixed list of 12 predictors, the recorded MAP observation time, a stability indicator combining those pressures with archived drug histories, and the archived laboratory, renal and fluid summaries. It used archived outcome labels. It did not require a separate timestamp for the first display of each value. A nominal time cutoff applied to an aggregate is only as accurate as the time assigned to it. Reproduction of archived predictions does not establish prospective availability.
+
+~~~sh
+python analysis/input_replay.py /secure/prepared /secure/paired
+python analysis/link_lactate.py /secure/prepared /secure/source /secure/paired
+~~~
+
+The first command uses the same prepared inputs as the paired analysis. It applies each replacement at both the current and reference times. The columns in `substitutions.csv` include each AUROC and their difference. The single-group rows alter just the indicated inputs in the archived model. They are not additive components. `availability.csv` counts paired lactate availability by rule. `input_changes.csv` counts changed or missing inputs. The registration-only relaxation on an otherwise screened background is distinct from replacing lactate alone on an archived background.
+
+The optional second command requires PyArrow (tested with 21.0.0). Use the approved AmsterdamUMCdb source export and the locked assessment times described in [the schema](analysis/schema.md). The script verifies that the prepared lactate levels and changes match source-derived values under both alternatives at all complete assessments. It reports only grouped counts and update delays in `lactate_linkage.csv`. The historical standardised laboratory extract and the item-level export differ at some assessments. The [data dictionary](https://github.com/AmsterdamUMC/AmsterdamUMCdb/wiki/numericitems) distinguishes registration from an update. Neither field is a verified bedside release time.
